@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Kotak masuk ringkas untuk melihat pesan dan verifikasi autentikasi email."
+    />
+    <meta name="theme-color" content="#f8fafc" />
+    <title>Kotak masuk</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="brand" aria-label="Kotak masuk">
+        <span class="brand-icon"><i data-lucide="mail" class="icon"></i></span>
+        <span>inbox<span class="brand-dot">.</span></span>
+      </div>
+      <span class="header-caption">Semua pesan masuk</span>
+    </header>
+
+    <main class="workspace">
+      <section class="mail-list-panel" aria-label="Daftar email">
+        <div class="list-header">
+          <div class="list-title-row">
+            <h1>Kotak masuk</h1>
+            <span class="count-badge" id="message-count">0</span>
+          </div>
+          <label class="search-box">
+            <i data-lucide="search" class="icon"></i>
+            <input id="search-input" type="search" placeholder="Cari nama, alamat, subjek..." autocomplete="off" />
+          </label>
+          <div class="list-filters" role="group" aria-label="Filter pesan">
+            <button type="button" class="filter-button active" data-filter="all" aria-pressed="true">Semua</button>
+            <button type="button" class="filter-button" data-filter="unread" aria-pressed="false">Belum dibaca</button>
+          </div>
+        </div>
+        <div class="email-list" id="email-list" aria-live="polite"></div>
+        <footer class="list-footer" id="list-footer"></footer>
+      </section>
+
+      <section class="message-panel" id="message-panel" aria-label="Isi email">
+        <div class="message-toolbar">
+          <button type="button" class="back-button" id="back-to-list">
+            <i data-lucide="arrow-left" class="icon"></i>
+            Kembali
+          </button>
+          <button type="button" class="raw-button" id="open-raw">
+            <i data-lucide="code-xml" class="icon"></i>
+            Raw
+          </button>
+        </div>
+        <article class="message-content" id="message-content"></article>
+      </section>
+    </main>
+
+    <dialog class="raw-dialog" id="raw-dialog" aria-labelledby="raw-title">
+      <header class="raw-header">
+        <div>
+          <h2 id="raw-title">Sumber email</h2>
+          <p>Header dan isi pesan asli</p>
+        </div>
+        <div class="raw-actions">
+          <button type="button" class="copy-button" id="copy-raw">
+            <i data-lucide="copy" class="icon"></i>
+            Salin
+          </button>
+          <button type="button" class="close-button" id="close-raw" aria-label="Tutup">
+            <i data-lucide="x" class="icon"></i>
+          </button>
+        </div>
+      </header>
+      <pre class="raw-source" id="raw-source"></pre>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

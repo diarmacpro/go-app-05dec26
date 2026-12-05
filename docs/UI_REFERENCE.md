@@ -209,6 +209,108 @@ tailwind.config = {
   </div>
 </div>
 
+## Inbox Email, Verifikasi & Detail Teknis
+Gunakan daftar kartu ringkas yang dapat discroll, dengan panel baca berdampingan di layar lebar dan satu panel aktif pada layar kecil. Daftar dan panel baca memiliki scroll masing-masing agar konten tidak bercampur. Inbox ini bersifat penerima saja: jangan tampilkan aksi menulis atau mengirim email. Ringkas hasil SPF/DKIM/DMARC menjadi badge, dan tampilkan metadata teknis sebagai daftar definisi, bukan tabel.
+
+Deteksi OTP hanya dari konteks kode/verifikasi agar angka invoice atau tanggal tidak ditampilkan sebagai OTP. Daftar tautan hanya menerima URL HTTP(S), menampilkan host tujuan, dan membuka tab baru dengan `rel="noopener noreferrer"`. Sediakan tombol salin berlabel aksesibel untuk kode dan alamat email.
+
+Untuk produksi di Cloudflare, Email Routing diterima oleh Worker; Worker perlu menyimpan pesan dan menyajikan endpoint baca untuk UI statis ini. UI tidak mengirim email dan contoh berikut tidak mengasumsikan penyimpanan atau endpoint tertentu.
+
+```html
+<div class="grid min-h-screen grid-cols-1 bg-slate-50 md:grid-cols-[22rem_minmax(0,1fr)]">
+  <section aria-label="Daftar email" class="min-w-0 border-r border-slate-200 bg-white">
+    <header class="space-y-3 border-b border-slate-200 p-4">
+      <h1 class="text-base font-bold text-slate-900">Kotak masuk</h1>
+      <label class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2">
+      <i data-lucide="search" class="w-4 h-4 text-slate-400"></i>
+        <input type="search" placeholder="Cari nama, alamat, subjek..." class="min-w-0 flex-1 text-sm" />
+      </label>
+      <div class="flex gap-2">
+        <button class="rounded-full bg-blue-600 px-3 py-1 text-xs font-medium text-white">Semua</button>
+        <button class="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs text-slate-600">Belum dibaca</button>
+      </div>
+    </header>
+    <div class="space-y-2 p-2">
+      <button class="flex w-full items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 text-left">
+        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-xs font-semibold text-white">MP</span>
+        <span class="min-w-0 flex-1">
+          <span class="flex justify-between gap-2">
+            <span class="truncate text-sm font-medium text-slate-900">Maya Prasetyo</span>
+            <span class="text-xs text-slate-500">09.42</span>
+          </span>
+          <span class="mt-1 flex justify-between gap-2">
+            <span class="truncate text-sm text-slate-800">Revisi desain halaman beranda</span>
+            <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] text-slate-600">Tautan</span>
+          </span>
+          <span class="mt-1 block truncate text-xs text-slate-500">Versi terbaru sudah siap ditinjau...</span>
+        </span>
+      </button>
+    </div>
+  </section>
+  <article class="min-w-0 p-4 md:p-7">
+    <h2 class="text-lg font-bold text-slate-900">Revisi desain halaman beranda</h2>
+    <div class="mt-2 flex items-center gap-2 text-sm text-slate-600">
+      <span>Maya Prasetyo &lt;maya@studioaruna.id&gt;</span>
+      <button type="button" aria-label="Salin alamat pengirim" class="rounded-lg p-1 text-slate-500"><i data-lucide="copy" class="w-4 h-4"></i></button>
+    </div>
+    <div class="mt-1 flex items-center gap-2 text-sm text-slate-600">
+      <span>Kepada Nara Putri &lt;nara@ruangkerja.id&gt;</span>
+      <button type="button" aria-label="Salin alamat penerima" class="rounded-lg p-1 text-slate-500"><i data-lucide="copy" class="w-4 h-4"></i></button>
+    </div>
+    <section aria-label="Hasil verifikasi email" class="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-3">
+      <span class="text-xs font-semibold text-slate-700">Verifikasi</span>
+      <div class="flex flex-wrap gap-2">
+        <span class="rounded-full bg-emerald-50 px-2 py-1 text-xs text-emerald-700">SPF · Lulus</span>
+        <span class="rounded-full bg-emerald-50 px-2 py-1 text-xs text-emerald-700">DKIM · Lulus</span>
+        <span class="rounded-full bg-amber-50 px-2 py-1 text-xs text-amber-700">DMARC · Periksa</span>
+      </div>
+    </section>
+    <section aria-label="Kode verifikasi terdeteksi" class="mt-3 rounded-xl border border-slate-200 bg-white p-3">
+      <h3 class="text-xs font-semibold text-slate-700">Kode terdeteksi · Otomatis</h3>
+      <button type="button" class="mt-2 flex min-h-9 items-center gap-2 rounded-xl border border-blue-100 bg-blue-50 px-3 text-blue-700" aria-label="Salin kode verifikasi">
+        <code class="font-bold tracking-wider">482916</code>
+        <i data-lucide="copy" class="w-4 h-4"></i>
+      </button>
+    </section>
+    <section aria-label="Tautan di dalam email" class="mt-3 rounded-xl border border-slate-200 bg-white p-3">
+      <h3 class="text-xs font-semibold text-slate-700">Tautan · 1</h3>
+      <a href="https://studioaruna.id/share/beranda-v4" target="_blank" rel="noopener noreferrer" class="mt-2 flex items-center gap-2 rounded-lg border border-slate-100 p-2 text-sm text-blue-600">
+        <span class="font-medium">studioaruna.id</span>
+        <span class="min-w-0 flex-1 truncate text-slate-500">/share/beranda-v4</span>
+        <i data-lucide="external-link" class="w-4 h-4"></i>
+      </a>
+    </section>
+    <nav aria-label="Detail email" class="mt-4 flex gap-2">
+      <button class="rounded-full bg-blue-600 px-3 py-1.5 text-xs font-medium text-white">Isi</button>
+      <button class="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-600">Teknis</button>
+    </nav>
+    <dl class="mt-3 rounded-xl border border-slate-200 bg-white">
+      <div class="flex gap-4 border-b border-slate-100 p-2.5 text-xs">
+        <dt class="w-28 shrink-0 text-slate-500">Message-ID</dt>
+        <dd class="break-all text-slate-800">&lt;message-id@contoh.id&gt;</dd>
+      </div>
+      <div class="flex gap-4 border-b border-slate-100 p-2.5 text-xs">
+        <dt class="w-28 shrink-0 text-slate-500">Envelope From</dt>
+        <dd class="break-all text-slate-800">pengirim@contoh.id</dd>
+      </div>
+      <div class="flex gap-4 border-b border-slate-100 p-2.5 text-xs">
+        <dt class="w-28 shrink-0 text-slate-500">Envelope To</dt>
+        <dd class="break-all text-slate-800">penerima@contoh.id</dd>
+      </div>
+      <div class="flex gap-4 border-b border-slate-100 p-2.5 text-xs">
+        <dt class="w-28 shrink-0 text-slate-500">Diterima</dt>
+        <dd class="text-slate-800">mx.pengirim.id → mx.penerima.id</dd>
+      </div>
+      <div class="flex gap-4 p-2.5 text-xs">
+        <dt class="w-28 shrink-0 text-slate-500">Ukuran</dt>
+        <dd class="text-slate-800">18,4 KB</dd>
+      </div>
+    </dl>
+    <button class="mt-3 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700">Raw</button>
+  </article>
+</div>
+```
+
 # AI Self-Verification Checklist (Wajib Cek Sebelum Output)
 [ ] Apakah latar belakang utama halaman menggunakan bg-slate-50 dan permukaan elemen menggunakan bg-white?
 [ ] Apakah seluruh drop-shadow tebal (shadow-md, shadow-lg, shadow-xl) telah dihilangkan dan diganti border border-slate-200?
