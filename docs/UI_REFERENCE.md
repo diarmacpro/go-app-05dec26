@@ -210,9 +210,9 @@ tailwind.config = {
 </div>
 
 ## Inbox Email, Verifikasi & Detail Teknis
-Gunakan daftar kartu ringkas yang dapat discroll, dengan panel baca berdampingan di layar lebar dan satu panel aktif pada layar kecil. Daftar dan panel baca memiliki scroll masing-masing agar konten tidak bercampur. Inbox ini bersifat penerima saja: jangan tampilkan aksi menulis atau mengirim email. Ringkas hasil SPF/DKIM/DMARC menjadi badge, dan tampilkan metadata teknis sebagai daftar definisi, bukan tabel.
+Gunakan daftar kartu ringkas dengan infinite scroll berbasis `IntersectionObserver`; jangan tampilkan kontrol halaman/pagination. Urutkan pesan dengan timestamp penerimaan (`receivedAt`) terbaru dahulu, muat batch selanjutnya ketika sentinel mendekati viewport daftar, dan reset posisi/batch saat pencarian atau filter berubah. Untuk produksi, ambil batch memakai cursor dari API, bukan mengunduh semua email ke browser. Pada kartu yang tertutup, tampilkan subjek, waktu diterima, dan penerima—bukan pengirim. Potong teks panjang dengan ellipsis (`min-width: 0`, `overflow: hidden`, `text-overflow: ellipsis`, `white-space: nowrap`) pada desktop dan ponsel. Buka informasi sekunder seperti pengirim, snippet, dan label lewat tombol disclosure terpisah dengan `aria-expanded` dan `aria-controls`; snippet tetap dibatasi maksimal dua baris. Panel baca berdampingan dengan daftar pada layar lebar dan menjadi satu panel aktif pada layar kecil; masing-masing area memiliki scroll sendiri. Inbox bersifat penerima saja: jangan tampilkan aksi menulis atau mengirim email. Ringkas hasil SPF/DKIM/DMARC menjadi badge, dan tampilkan metadata teknis sebagai daftar definisi, bukan tabel.
 
-Deteksi OTP hanya dari konteks kode/verifikasi agar angka invoice atau tanggal tidak ditampilkan sebagai OTP. Daftar tautan hanya menerima URL HTTP(S), menampilkan host tujuan, dan membuka tab baru dengan `rel="noopener noreferrer"`. Sediakan tombol salin berlabel aksesibel untuk kode dan alamat email.
+Gunakan tipografi isi email sekitar `16px` dan label tab minimal `14px` pada desktop; turunkan secukupnya pada layar kecil tanpa mengorbankan keterbacaan. Tab detail dibuat sederhana: `Isi`, `Tautan (n)`, `Teknis`, sedangkan `Raw` tetap aksi terpisah. Tampilkan semua tautan hanya pada tab Tautan agar email panjang tidak mendorong isi pesan. Deteksi OTP hanya dari konteks kode/verifikasi agar angka invoice atau tanggal tidak ditampilkan sebagai OTP. Tautan hanya menerima URL HTTP(S), menampilkan host tujuan, dan membuka tab baru dengan `rel="noopener noreferrer"`. Sediakan tombol salin berlabel aksesibel untuk kode dan alamat email.
 
 Untuk produksi di Cloudflare, Email Routing diterima oleh Worker; Worker perlu menyimpan pesan dan menyajikan endpoint baca untuk UI statis ini. UI tidak mengirim email dan contoh berikut tidak mengasumsikan penyimpanan atau endpoint tertentu.
 
@@ -230,22 +230,29 @@ Untuk produksi di Cloudflare, Email Routing diterima oleh Worker; Worker perlu m
         <button class="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs text-slate-600">Belum dibaca</button>
       </div>
     </header>
-    <div class="space-y-2 p-2">
-      <button class="flex w-full items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 text-left">
-        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-xs font-semibold text-white">MP</span>
-        <span class="min-w-0 flex-1">
-          <span class="flex justify-between gap-2">
-            <span class="truncate text-sm font-medium text-slate-900">Maya Prasetyo</span>
-            <span class="text-xs text-slate-500">09.42</span>
+    <div class="space-y-2 overflow-y-auto p-2">
+      <article class="grid grid-cols-[minmax(0,1fr)_2.25rem] gap-x-2 rounded-xl border border-slate-200 bg-white p-3">
+        <button type="button" class="email-open min-w-0 text-left">
+          <span class="flex min-w-0 justify-between gap-2">
+            <span class="truncate text-sm font-semibold text-slate-900">Revisi desain halaman beranda</span>
+            <time class="shrink-0 text-xs text-slate-500">09.42</time>
           </span>
-          <span class="mt-1 flex justify-between gap-2">
-            <span class="truncate text-sm text-slate-800">Revisi desain halaman beranda</span>
-            <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] text-slate-600">Tautan</span>
+          <span class="mt-2 flex min-w-0 gap-2 text-sm text-slate-600">
+            <span class="shrink-0 text-xs font-semibold text-slate-500">Kepada</span>
+            <span class="truncate">Nara Putri &lt;nara@ruangkerja.id&gt;</span>
           </span>
-          <span class="mt-1 block truncate text-xs text-slate-500">Versi terbaru sudah siap ditinjau...</span>
-        </span>
-      </button>
+        </button>
+        <button type="button" aria-expanded="false" aria-controls="email-details-1" aria-label="Tampilkan detail email" class="rounded-xl p-2 text-slate-500">
+          <i data-lucide="chevron-down" class="w-4 h-4"></i>
+        </button>
+        <div id="email-details-1" hidden class="col-span-full mt-2 border-t border-slate-100 pt-2">
+          <p class="truncate text-xs text-slate-600">Dari Maya Prasetyo · maya@studioaruna.id</p>
+          <p class="line-clamp-2 text-xs text-slate-500">Versi terbaru sudah siap ditinjau...</p>
+        </div>
+      </article>
+      <div id="list-sentinel" aria-hidden="true" class="h-px w-full"></div>
     </div>
+    <p role="status" class="border-t border-slate-200 px-3 py-2 text-sm text-slate-500">Gulir untuk memuat pesan lebih lama</p>
   </section>
   <article class="min-w-0 p-4 md:p-7">
     <h2 class="text-lg font-bold text-slate-900">Revisi desain halaman beranda</h2>
@@ -265,26 +272,29 @@ Untuk produksi di Cloudflare, Email Routing diterima oleh Worker; Worker perlu m
         <span class="rounded-full bg-amber-50 px-2 py-1 text-xs text-amber-700">DMARC · Periksa</span>
       </div>
     </section>
-    <section aria-label="Kode verifikasi terdeteksi" class="mt-3 rounded-xl border border-slate-200 bg-white p-3">
-      <h3 class="text-xs font-semibold text-slate-700">Kode terdeteksi · Otomatis</h3>
-      <button type="button" class="mt-2 flex min-h-9 items-center gap-2 rounded-xl border border-blue-100 bg-blue-50 px-3 text-blue-700" aria-label="Salin kode verifikasi">
-        <code class="font-bold tracking-wider">482916</code>
-        <i data-lucide="copy" class="w-4 h-4"></i>
-      </button>
+    <nav role="tablist" aria-label="Detail email" class="mt-5 flex flex-wrap gap-2">
+      <button id="tab-isi" role="tab" aria-selected="true" class="min-h-11 rounded-full bg-blue-600 px-4 text-sm font-medium text-white hover:bg-blue-700">Isi</button>
+      <button id="tab-tautan" role="tab" aria-selected="false" class="min-h-11 rounded-full border border-slate-200 bg-white px-4 text-sm text-slate-600">Tautan (1)</button>
+      <button id="tab-teknis" role="tab" aria-selected="false" class="min-h-11 rounded-full border border-slate-200 bg-white px-4 text-sm text-slate-600">Teknis</button>
+    </nav>
+    <section role="tabpanel" aria-labelledby="tab-isi" class="mt-4">
+      <section aria-label="Kode verifikasi terdeteksi" class="rounded-xl border border-slate-200 bg-white p-3">
+        <h3 class="text-sm font-semibold text-slate-700">Kode terdeteksi</h3>
+        <button type="button" class="mt-2 flex min-h-11 items-center gap-2 rounded-xl border border-blue-100 bg-blue-50 px-3 text-blue-700" aria-label="Salin kode verifikasi">
+          <code class="font-bold tracking-wider">482916</code>
+          <i data-lucide="copy" class="w-4 h-4"></i>
+        </button>
+      </section>
+      <div class="mt-5 text-base leading-relaxed text-slate-700">Isi pesan email ditampilkan di sini.</div>
     </section>
-    <section aria-label="Tautan di dalam email" class="mt-3 rounded-xl border border-slate-200 bg-white p-3">
-      <h3 class="text-xs font-semibold text-slate-700">Tautan · 1</h3>
-      <a href="https://studioaruna.id/share/beranda-v4" target="_blank" rel="noopener noreferrer" class="mt-2 flex items-center gap-2 rounded-lg border border-slate-100 p-2 text-sm text-blue-600">
+    <section role="tabpanel" aria-labelledby="tab-tautan" hidden class="mt-4 space-y-2">
+      <a href="https://studioaruna.id/share/beranda-v4" target="_blank" rel="noopener noreferrer" class="flex min-h-12 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm text-blue-600">
         <span class="font-medium">studioaruna.id</span>
         <span class="min-w-0 flex-1 truncate text-slate-500">/share/beranda-v4</span>
         <i data-lucide="external-link" class="w-4 h-4"></i>
       </a>
     </section>
-    <nav aria-label="Detail email" class="mt-4 flex gap-2">
-      <button class="rounded-full bg-blue-600 px-3 py-1.5 text-xs font-medium text-white">Isi</button>
-      <button class="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-600">Teknis</button>
-    </nav>
-    <dl class="mt-3 rounded-xl border border-slate-200 bg-white">
+    <dl role="tabpanel" aria-labelledby="tab-teknis" hidden class="mt-4 rounded-xl border border-slate-200 bg-white">
       <div class="flex gap-4 border-b border-slate-100 p-2.5 text-xs">
         <dt class="w-28 shrink-0 text-slate-500">Message-ID</dt>
         <dd class="break-all text-slate-800">&lt;message-id@contoh.id&gt;</dd>

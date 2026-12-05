@@ -65,7 +65,7 @@ a:focus-visible {
 
 .app-header {
   display: flex;
-  height: 60px;
+  height: 64px;
   align-items: center;
   justify-content: space-between;
   padding: 0 22px;
@@ -78,7 +78,7 @@ a:focus-visible {
   align-items: center;
   gap: 9px;
   color: var(--ink);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 750;
   letter-spacing: -0.5px;
   text-decoration: none;
@@ -86,8 +86,8 @@ a:focus-visible {
 
 .brand-icon {
   display: grid;
-  width: 29px;
-  height: 29px;
+  width: 32px;
+  height: 32px;
   place-items: center;
   border-radius: 12px;
   background: var(--blue);
@@ -105,13 +105,13 @@ a:focus-visible {
 
 .header-caption {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .workspace {
   display: grid;
   grid-template-columns: minmax(320px, 390px) minmax(0, 1fr);
-  height: calc(100dvh - 60px);
+  height: calc(100dvh - 64px);
   min-height: 0;
 }
 
@@ -126,7 +126,7 @@ a:focus-visible {
 
 .list-header {
   flex: 0 0 auto;
-  padding: 17px 16px 10px;
+  padding: 19px 18px 12px;
   border-bottom: 1px solid #eef2f6;
 }
 
@@ -139,7 +139,7 @@ a:focus-visible {
 
 .list-title-row h1 {
   margin: 0;
-  font-size: 19px;
+  font-size: 21px;
   font-weight: 700;
   letter-spacing: -0.4px;
 }
@@ -153,13 +153,13 @@ a:focus-visible {
   border-radius: 999px;
   background: #f1f5f9;
   color: #64748b;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
 }
 
 .search-box {
   display: flex;
-  height: 42px;
+  height: 46px;
   align-items: center;
   gap: 8px;
   padding: 0 10px;
@@ -185,7 +185,7 @@ a:focus-visible {
   border: 0;
   outline: 0;
   background: transparent;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .search-box input::placeholder {
@@ -199,13 +199,13 @@ a:focus-visible {
 }
 
 .filter-button {
-  min-height: 31px;
-  padding: 0 12px;
+  min-height: 36px;
+  padding: 0 14px;
   border: 1px solid transparent;
   border-radius: 999px;
   background: transparent;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -233,18 +233,24 @@ a:focus-visible {
   padding: 10px;
 }
 
+.list-sentinel {
+  width: 100%;
+  min-height: 1px;
+  flex: 0 0 1px;
+}
+
 .email-card {
   display: grid;
   position: relative;
-  grid-template-columns: 30px minmax(0, 1fr);
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) 40px;
+  align-items: start;
+  gap: 0 6px;
   width: 100%;
-  min-height: 78px;
+  min-height: 72px;
   padding: 11px 12px;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: #fff;
-  text-align: left;
   transition: background 120ms ease;
 }
 
@@ -259,8 +265,8 @@ a:focus-visible {
 
 .email-card.unread::before {
   position: absolute;
-  top: 18px;
-  left: 4px;
+  top: 17px;
+  left: 5px;
   width: 4px;
   height: 4px;
   border-radius: 50%;
@@ -268,25 +274,38 @@ a:focus-visible {
   content: "";
 }
 
+.email-open {
+  display: grid;
+  grid-column: 1;
+  min-width: 0;
+  width: 100%;
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  text-align: left;
+}
+
+.email-open:hover {
+  background: transparent;
+}
+
 .sender-avatar {
   display: grid;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   place-items: center;
   border-radius: 50%;
   background: #e8eef8;
   color: #475569;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
 }
 
-.email-copy {
-  min-width: 0;
-}
-
-.email-row,
-.email-subject-row {
+.email-row {
   display: flex;
+  min-width: 0;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -294,14 +313,13 @@ a:focus-visible {
 
 .email-sender {
   overflow: hidden;
-  color: #334155;
+  min-width: 0;
+  color: #475569;
   font-size: 12px;
-  font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.email-card.unread .email-sender,
 .email-card.unread .email-subject {
   color: var(--ink);
   font-weight: 700;
@@ -310,7 +328,7 @@ a:focus-visible {
 .email-time {
   flex: 0 0 auto;
   color: #94a3b8;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .email-subject {
@@ -318,19 +336,99 @@ a:focus-visible {
   color: #334155;
   flex: 1;
   min-width: 0;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.email-snippet {
+.email-recipient {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+}
+
+.recipient-prefix {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.email-recipient-value {
+  display: block;
+  min-width: 0;
   overflow: hidden;
-  margin-top: 3px;
-  color: #94a3b8;
-  font-size: 10px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.email-details-toggle {
+  display: grid;
+  grid-column: 2;
+  grid-row: 1;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.email-details-toggle:hover {
+  background: #f1f5f9;
+  color: var(--ink);
+}
+
+.email-details-toggle .icon {
+  transition: transform 120ms ease;
+}
+
+.email-details-toggle[aria-expanded="true"] .icon {
+  transform: rotate(180deg);
+}
+
+.email-extra {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 6px;
+  min-width: 0;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.email-extra[hidden] {
+  display: none;
+}
+
+.email-extra .email-sender {
+  line-height: 1.4;
+}
+
+.detail-label {
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.email-snippet {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #94a3b8;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.email-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
 }
 
 .list-footer {
@@ -338,7 +436,7 @@ a:focus-visible {
   padding: 8px 12px;
   border-top: 1px solid #f1f5f9;
   color: #94a3b8;
-  font-size: 10px;
+  font-size: 12px;
   text-align: center;
 }
 
@@ -356,14 +454,14 @@ a:focus-visible {
 .empty-list strong,
 .empty-message strong {
   color: #334155;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .empty-list p,
 .empty-message p {
   max-width: 230px;
   margin: 7px 0 0;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -389,7 +487,7 @@ a:focus-visible {
 
 .message-toolbar {
   display: flex;
-  height: 54px;
+  height: 60px;
   flex: 0 0 auto;
   align-items: center;
   justify-content: flex-end;
@@ -403,7 +501,7 @@ a:focus-visible {
 .close-button,
 .back-button {
   display: inline-flex;
-  min-height: 36px;
+  min-height: 40px;
   align-items: center;
   justify-content: center;
   gap: 6px;
@@ -412,7 +510,7 @@ a:focus-visible {
   border-radius: 12px;
   background: #fff;
   color: #475569;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -444,7 +542,7 @@ a:focus-visible {
 }
 
 .message-content {
-  width: min(100%, 960px);
+  width: min(100%, 1060px);
   min-width: 0;
   margin: 0 auto;
   padding: 32px clamp(26px, 4vw, 56px) 48px;
@@ -466,7 +564,7 @@ a:focus-visible {
   min-width: 0;
   margin: 0;
   color: var(--ink);
-  font-size: 24px;
+  font-size: 27px;
   font-weight: 700;
   letter-spacing: -0.6px;
   line-height: 1.35;
@@ -476,19 +574,19 @@ a:focus-visible {
   flex: 0 0 auto;
   padding-top: 4px;
   color: #94a3b8;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .sender-block {
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr);
+  grid-template-columns: 36px minmax(0, 1fr);
   gap: 12px;
   margin-top: 18px;
 }
 
 .sender-block .sender-avatar {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
 }
 
 .sender-lines {
@@ -505,7 +603,7 @@ a:focus-visible {
   gap: 4px 7px;
   overflow-wrap: anywhere;
   color: #64748b;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
@@ -525,8 +623,8 @@ a:focus-visible {
 
 .copy-address {
   display: inline-grid;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   flex: 0 0 auto;
   place-items: center;
   border: 0;
@@ -559,14 +657,10 @@ a:focus-visible {
   border-radius: 999px;
   background: #f1f5f9;
   color: #475569;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
-}
-
-.email-subject-row {
-  min-width: 0;
 }
 
 .auth-summary {
@@ -587,7 +681,7 @@ a:focus-visible {
   gap: 5px;
   margin-right: 3px;
   color: #475569;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -598,12 +692,12 @@ a:focus-visible {
 
 .auth-chip {
   display: inline-flex;
-  min-height: 25px;
+  min-height: 29px;
   align-items: center;
   gap: 4px;
   padding: 0 9px;
   border-radius: 999px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -649,7 +743,7 @@ a:focus-visible {
   gap: 6px;
   margin: 0;
   color: #334155;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -660,7 +754,7 @@ a:focus-visible {
 
 .insight-heading > span {
   color: #94a3b8;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .code-list {
@@ -688,7 +782,7 @@ a:focus-visible {
 }
 
 .code-copy code {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   letter-spacing: 1px;
 }
@@ -707,10 +801,10 @@ a:focus-visible {
 .mail-link {
   display: flex;
   min-width: 0;
-  min-height: 36px;
+  min-height: 48px;
   align-items: center;
   gap: 8px;
-  padding: 6px 9px;
+  padding: 8px 12px;
   border: 1px solid #eef2f6;
   border-radius: 12px;
   background: #fff;
@@ -726,7 +820,7 @@ a:focus-visible {
 .link-host {
   flex: 0 0 auto;
   color: var(--blue);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -734,7 +828,7 @@ a:focus-visible {
   min-width: 0;
   overflow: hidden;
   color: #64748b;
-  font-size: 10px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -748,17 +842,22 @@ a:focus-visible {
 
 .detail-tabs {
   display: flex;
-  gap: 17px;
-  margin-top: 19px;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 21px;
 }
 
 .detail-tab {
-  padding: 6px 11px;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 16px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: #fff;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -778,12 +877,44 @@ a:focus-visible {
   color: #fff;
 }
 
+.links-panel {
+  margin-top: 14px;
+}
+
+.tab-empty {
+  display: grid;
+  min-height: 190px;
+  align-content: center;
+  justify-items: center;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--muted);
+  text-align: center;
+}
+
+.tab-empty strong {
+  color: #334155;
+  font-size: 14px;
+}
+
+.tab-empty p {
+  margin: 7px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 .message-body {
   padding: 20px 1px 0;
   color: #475569;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.8;
   overflow-wrap: anywhere;
+}
+
+.body-panel > .insight-section {
+  margin-top: 14px;
 }
 
 .technical-panel {
@@ -798,9 +929,9 @@ a:focus-visible {
   display: grid;
   grid-template-columns: minmax(105px, 0.6fr) minmax(0, 1.5fr);
   gap: 14px;
-  padding: 12px 14px;
+  padding: 14px 16px;
   border-bottom: 1px solid #f1f5f9;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
@@ -897,7 +1028,7 @@ a:focus-visible {
   border-radius: 10px;
   background: #fff;
   color: #334155;
-  font-size: 11px;
+  font-size: 12px;
   opacity: 0;
   pointer-events: none;
   transition: opacity 140ms ease, transform 140ms ease;
@@ -949,8 +1080,8 @@ a:focus-visible {
   }
 
   .message-toolbar {
-    height: 44px;
-    min-height: 44px;
+    height: 48px;
+    min-height: 48px;
     justify-content: space-between;
     padding: 0 12px;
   }
@@ -963,26 +1094,40 @@ a:focus-visible {
     padding: 19px 15px 28px;
   }
 
-  .subject-line {
-    display: block;
+  .message-subject {
+    font-size: 20px;
   }
 
-  .message-subject {
-    font-size: 18px;
+  .subject-line {
+    display: block;
   }
 
   .message-date {
     display: block;
     padding-top: 7px;
+    font-size: 12px;
   }
 
   .sender-line,
   .recipient-line {
-    font-size: 11px;
+    font-size: 13px;
+  }
+
+  .detail-tab {
+    min-height: 42px;
+    padding: 0 14px;
+    font-size: 13px;
   }
 
   .message-body {
-    font-size: 14px;
+    font-size: 15px;
+  }
+
+  .technical-row {
+    grid-template-columns: minmax(92px, 0.6fr) minmax(0, 1.5fr);
+    gap: 10px;
+    padding: 12px;
+    font-size: 13px;
   }
 }
 

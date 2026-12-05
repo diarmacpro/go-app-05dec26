@@ -10,6 +10,7 @@ const messages = [
     snippet: "Aku sudah merapikan versi terbaru berdasarkan masukan kemarin.",
     body: "Hai Nara,\n\nAku sudah merapikan versi terbaru berdasarkan masukan kemarin. Bagian hero sekarang lebih ringkas dan alur menuju halaman produk terasa lebih jelas.\n\nFile final dan catatan perubahan sudah aku kumpulkan di folder proyek. Kalau sempat, boleh cek sebelum sesi review sore ini?\nhttps://studioaruna.id/share/beranda-v4\n\nTerima kasih banyak.\n\nSalam hangat,\nMaya",
     time: "09.42",
+    receivedAt: "2026-12-05T09:42:18+07:00",
     date: "Hari ini, 5 Des 2026 · 09.42",
     unread: false,
     checks: { spf: "pass", dkim: "pass", dmarc: "pass" },
@@ -30,6 +31,7 @@ const messages = [
     snippet: "Kabar terbaru dari ruang kerja Anda selama satu minggu terakhir.",
     body: "Selamat pagi, Nara!\n\nMinggu ini tim Anda menyelesaikan 12 tugas, membagikan 8 file, dan mengadakan 3 sesi kolaborasi. Proyek Aruna menjadi ruang kerja paling aktif.\n\nAda 4 tugas yang menunggu tinjauan Anda. Buka ringkasan tim untuk melihat detailnya.\n\nSampai jumpa,\nTim Ruang Kerja",
     time: "08.16",
+    receivedAt: "2026-12-05T08:16:00+07:00",
     date: "Hari ini, 5 Des 2026 · 08.16",
     unread: true,
     checks: { spf: "pass", dkim: "pass", dmarc: "pass" },
@@ -50,6 +52,7 @@ const messages = [
     snippet: "Terlampir invoice layanan kreatif bulan November.",
     body: "Halo Nara,\n\nTerlampir invoice layanan kreatif bulan November. Mohon kabari jika ada pertanyaan atau informasi yang perlu kami perbaiki.\n\nTotal tagihan: Rp 4.850.000\nJatuh tempo: 12 Desember 2026\n\nLihat invoice: https://sagara.co.id/invoices/INV-2084\n\nTerima kasih,\nBima Santoso",
     time: "Kemarin",
+    receivedAt: "2026-12-04T16:28:00+07:00",
     date: "Kamis, 4 Des 2026 · 16.28",
     unread: false,
     checks: { spf: "pass", dkim: "pass", dmarc: "warn" },
@@ -70,6 +73,7 @@ const messages = [
     snippet: "Kode verifikasi login Anda adalah 482 916. Jangan bagikan kode ini.",
     body: "Hai Nara,\n\nKode verifikasi Anda: 482 916\n\nKode ini berlaku selama 10 menit. Jangan bagikan kode ini kepada siapa pun.\n\nJika Anda tidak mencoba masuk, amankan akun dari halaman aktivitas keamanan:\nhttps://ruangkerja.id/security/activity",
     time: "Kemarin",
+    receivedAt: "2026-12-04T11:03:00+07:00",
     date: "Kamis, 4 Des 2026 · 11.03",
     unread: true,
     checks: { spf: "pass", dkim: "pass", dmarc: "pass" },
@@ -90,6 +94,7 @@ const messages = [
     snippet: "Urutan publikasi dan checklist singkat untuk hari peluncuran.",
     body: "Hai Nara,\n\nAku lampirkan urutan publikasi dan checklist singkat untuk hari peluncuran konten tanggal 8 Desember. Semua aset visual sudah final.\n\n09.00 — Teaser\n12.00 — Pengumuman utama\n16.00 — Cerita di balik layar\n\nSalam,\nDina Lestari",
     time: "Rab",
+    receivedAt: "2026-12-03T14:51:00+07:00",
     date: "Rabu, 3 Des 2026 · 14.51",
     unread: false,
     checks: { spf: "pass", dkim: "pass", dmarc: "pass" },
@@ -106,14 +111,18 @@ const state = {
   filter: "all",
   selectedId: "design-review",
   tab: "isi",
+  listLimit: 20,
+  expandedIds: new Set(),
 };
 
+const LIST_BATCH_SIZE = 20;
 const statusNames = { pass: "Lulus", warn: "Periksa", fail: "Gagal" };
 const listEl = document.querySelector("#email-list");
 const contentEl = document.querySelector("#message-content");
 const rawDialog = document.querySelector("#raw-dialog");
 const toastEl = document.querySelector("#toast");
 let toastTimer;
+let listObserver;
 
 function icon(name, className = "icon") {
   return `<i data-lucide="${name}" class="${className}" aria-hidden="true"></i>`;
@@ -218,24 +227,81 @@ function messageLabels(message) {
 
 function visibleMessages() {
   const query = state.query.toLowerCase();
-  return messages.filter((message) => {
-    const unreadMatches = state.filter !== "unread" || message.unread;
-    const searchable = [
-      message.senderName,
-      message.from,
-      message.recipientName,
-      message.to,
-      message.subject,
-      message.snippet,
-    ]
-      .join(" ")
-      .toLowerCase();
-    return unreadMatches && searchable.includes(query);
-  });
+  return messages
+    .filter((message) => {
+      const unreadMatches = state.filter !== "unread" || message.unread;
+      const searchable = [
+        message.senderName,
+        message.from,
+        message.recipientName,
+        message.to,
+        message.subject,
+        message.snippet,
+      ]
+        .join(" ")
+        .toLowerCase();
+      return unreadMatches && searchable.includes(query);
+    })
+    .sort((left, right) => Date.parse(right.receivedAt) - Date.parse(left.receivedAt));
+}
+
+function observeListEnd(hasMore) {
+  if (listObserver) listObserver.disconnect();
+  if (!hasMore) return;
+
+  const sentinel = document.querySelector("#list-sentinel");
+  if (!sentinel || typeof IntersectionObserver === "undefined") return;
+
+  listObserver = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        state.listLimit += LIST_BATCH_SIZE;
+        renderList();
+      }
+    },
+    { root: listEl, rootMargin: "0px 0px 180px 0px" },
+  );
+  listObserver.observe(sentinel);
+}
+
+function renderListCard(message) {
+  const expanded = state.expandedIds.has(message.id);
+  const recipient = message.recipientName
+    ? `${message.recipientName} <${message.to}>`
+    : message.to;
+  const sender = message.senderName ? `${message.senderName} · ${message.from}` : message.from;
+  const labels = messageLabels(message)
+    .map((label) => `<span class="email-label">${escapeHtml(label)}</span>`)
+    .join("");
+  const detailsId = `email-details-${message.id}`;
+
+  return `
+    <article class="email-card${message.unread ? " unread" : ""}${message.id === state.selectedId ? " selected" : ""}">
+      <button class="email-open" type="button" data-id="${escapeHtml(message.id)}" aria-current="${message.id === state.selectedId ? "true" : "false"}" aria-label="Buka ${escapeHtml(message.subject)}, diterima ${escapeHtml(message.time)}, kepada ${escapeHtml(recipient)}">
+        <span class="email-row">
+          <span class="email-subject">${escapeHtml(message.subject)}</span>
+          <time class="email-time" datetime="${escapeHtml(message.receivedAt)}">${escapeHtml(message.time)}</time>
+        </span>
+        <span class="email-recipient">
+          <span class="recipient-prefix">Kepada</span>
+          <span class="email-recipient-value" title="${escapeHtml(recipient)}">${escapeHtml(recipient)}</span>
+        </span>
+      </button>
+      <button class="email-details-toggle" type="button" data-id="${escapeHtml(message.id)}" aria-expanded="${expanded}" aria-controls="${escapeHtml(detailsId)}" aria-label="${expanded ? "Sembunyikan" : "Tampilkan"} detail email: ${escapeHtml(message.subject)}" title="${expanded ? "Sembunyikan detail" : "Tampilkan detail"}">
+        ${icon("chevron-down")}
+      </button>
+      <div class="email-extra"${expanded ? "" : " hidden"} id="${escapeHtml(detailsId)}">
+        <span class="email-sender"><span class="detail-label">Dari</span> ${escapeHtml(sender)}</span>
+        <span class="email-snippet">${escapeHtml(message.snippet)}</span>
+        ${labels ? `<span class="email-labels">${labels}</span>` : ""}
+      </div>
+    </article>`;
 }
 
 function renderList() {
   const visible = visibleMessages();
+  const scrollTop = listEl.scrollTop;
+  if (typeof IntersectionObserver === "undefined") state.listLimit = visible.length;
   if (state.selectedId && !visible.some((message) => message.id === state.selectedId)) {
     state.selectedId = null;
     renderMessage();
@@ -252,33 +318,35 @@ function renderList() {
         <strong>Tidak ada pesan ditemukan</strong>
         <p>Ubah kata kunci atau filter untuk melihat pesan lain.</p>
       </div>`;
+    document.querySelector("#list-footer").textContent = "";
+    observeListEnd(false);
     refreshIcons();
     return;
   }
 
-  listEl.innerHTML = visible
-    .map(
-      (message) => `
-        <button class="email-card${message.unread ? " unread" : ""}${message.id === state.selectedId ? " selected" : ""}" type="button" data-id="${escapeHtml(message.id)}" aria-current="${message.id === state.selectedId ? "true" : "false"}">
-          <span class="sender-avatar" aria-hidden="true">${escapeHtml(message.initials)}</span>
-          <span class="email-copy">
-            <span class="email-row">
-              <span class="email-sender">${escapeHtml(message.senderName || message.from)}</span>
-              <span class="email-time">${escapeHtml(message.time)}</span>
-            </span>
-            <span class="email-subject-row">
-              <span class="email-subject">${escapeHtml(message.subject)}</span>
-              ${messageLabels(message).slice(0, 1).map((label) => `<span class="email-label">${escapeHtml(label)}</span>`).join("")}
-            </span>
-            <span class="email-snippet">${escapeHtml(message.snippet)}</span>
-          </span>
-        </button>`,
-    )
-    .join("");
+  const rendered = visible.slice(0, state.listLimit);
+  const hasMore = rendered.length < visible.length;
+  listEl.innerHTML = rendered.map(renderListCard).join("") +
+    (hasMore ? '<div class="list-sentinel" id="list-sentinel" aria-hidden="true"></div>' : "");
 
-  listEl.querySelectorAll(".email-card").forEach((card) => {
-    card.addEventListener("click", () => selectMessage(card.dataset.id));
+  listEl.scrollTop = scrollTop;
+  document.querySelector("#list-footer").textContent = hasMore ? "Gulir untuk memuat pesan lebih lama" : `${visible.length} pesan`;
+
+  listEl.querySelectorAll(".email-open").forEach((button) => {
+    button.addEventListener("click", () => selectMessage(button.dataset.id));
   });
+  listEl.querySelectorAll(".email-details-toggle").forEach((button) => {
+    button.addEventListener("click", () => {
+      const { id } = button.dataset;
+      if (state.expandedIds.has(id)) state.expandedIds.delete(id);
+      else state.expandedIds.add(id);
+      renderList();
+      [...listEl.querySelectorAll(".email-details-toggle")]
+        .find((toggle) => toggle.dataset.id === id)
+        ?.focus();
+    });
+  });
+  observeListEnd(hasMore);
 }
 
 function renderAuth(checks) {
@@ -332,26 +400,27 @@ function renderDetectedCodes(codes) {
 }
 
 function renderDetectedLinks(links) {
-  if (!links.length) return "";
+  if (!links.length) {
+    return `
+      <div class="tab-empty">
+        <span class="empty-icon">${icon("link-2")}</span>
+        <strong>Tidak ada tautan</strong>
+        <p>Email ini tidak berisi tautan HTTP atau HTTPS.</p>
+      </div>`;
+  }
   return `
-    <section class="insight-section" aria-label="Tautan di dalam email">
-      <div class="insight-heading">
-        <h3>${icon("link-2")} Tautan</h3>
-        <span>${links.length}</span>
-      </div>
-      <div class="link-list">
-        ${links
-          .map(
-            (link) => `
-              <a class="mail-link" href="${escapeHtml(link.href)}" target="_blank" rel="noopener noreferrer">
-                <span class="link-host">${escapeHtml(link.host)}</span>
-                <span class="link-path">${escapeHtml(link.path)}</span>
-                ${icon("external-link")}
-              </a>`,
-          )
-          .join("")}
-      </div>
-    </section>`;
+    <div class="link-list" aria-label="${links.length} tautan di email">
+      ${links
+        .map(
+          (link) => `
+            <a class="mail-link" href="${escapeHtml(link.href)}" target="_blank" rel="noopener noreferrer">
+              <span class="link-host">${escapeHtml(link.host)}</span>
+              <span class="link-path">${escapeHtml(link.path)}</span>
+              ${icon("external-link")}
+            </a>`,
+        )
+        .join("")}
+    </div>`;
 }
 
 function renderMessage() {
@@ -369,7 +438,6 @@ function renderMessage() {
   }
 
   document.querySelector("#open-raw").disabled = false;
-  const isTechnical = state.tab === "teknis";
   const insights = getMessageInsights(message);
   contentEl.innerHTML = `
     <header class="message-header">
@@ -401,28 +469,55 @@ function renderMessage() {
       <span class="auth-title">${icon("shield-check")} Verifikasi</span>
       ${renderAuth(message.checks)}
     </section>
-    ${renderDetectedCodes(insights.codes)}
-    ${renderDetectedLinks(insights.links)}
     <nav class="detail-tabs" role="tablist" aria-label="Detail email">
-      <button class="detail-tab${!isTechnical ? " active" : ""}" id="tab-isi" role="tab" type="button" data-tab="isi" aria-controls="message-tabpanel" aria-selected="${!isTechnical}">Isi</button>
-      <button class="detail-tab${isTechnical ? " active" : ""}" id="tab-teknis" role="tab" type="button" data-tab="teknis" aria-controls="message-tabpanel" aria-selected="${isTechnical}">Teknis</button>
+      <button class="detail-tab${state.tab === "isi" ? " active" : ""}" id="tab-isi" role="tab" type="button" data-tab="isi" aria-controls="message-tabpanel" aria-selected="${state.tab === "isi"}" tabindex="${state.tab === "isi" ? "0" : "-1"}">Isi</button>
+      <button class="detail-tab${state.tab === "tautan" ? " active" : ""}" id="tab-tautan" role="tab" type="button" data-tab="tautan" aria-controls="message-tabpanel" aria-selected="${state.tab === "tautan"}" tabindex="${state.tab === "tautan" ? "0" : "-1"}">Tautan (${insights.links.length})</button>
+      <button class="detail-tab${state.tab === "teknis" ? " active" : ""}" id="tab-teknis" role="tab" type="button" data-tab="teknis" aria-controls="message-tabpanel" aria-selected="${state.tab === "teknis"}" tabindex="${state.tab === "teknis" ? "0" : "-1"}">Teknis</button>
     </nav>
     ${
-      isTechnical
+      state.tab === "teknis"
         ? `<dl class="technical-panel" id="message-tabpanel" role="tabpanel" tabindex="0" aria-labelledby="tab-teknis">${renderTechnicalRows(message)}</dl>`
-        : `<div class="message-body" id="message-tabpanel" role="tabpanel" tabindex="0" aria-labelledby="tab-isi">${escapeHtml(message.body).replace(/\n/g, "<br>")}</div>`
+        : state.tab === "tautan"
+          ? `<div class="links-panel" id="message-tabpanel" role="tabpanel" tabindex="0" aria-labelledby="tab-tautan">${renderDetectedLinks(insights.links)}</div>`
+          : `<div class="body-panel" id="message-tabpanel" role="tabpanel" tabindex="0" aria-labelledby="tab-isi">${renderDetectedCodes(insights.codes)}<div class="message-body">${escapeHtml(message.body).replace(/\n/g, "<br>")}</div></div>`
     }`;
 
-  contentEl.querySelectorAll("[data-tab]").forEach((tab) => {
+  const tabs = [...contentEl.querySelectorAll("[data-tab]")];
+  tabs.forEach((tab) => {
     tab.addEventListener("click", () => {
       state.tab = tab.dataset.tab;
       renderMessage();
+      contentEl.querySelector(`#tab-${state.tab}`).focus();
     });
+  });
+  contentEl.querySelector(".detail-tabs").addEventListener("keydown", (event) => {
+    const activeIndex = tabs.indexOf(document.activeElement);
+    const targetIndex =
+      event.key === "ArrowRight"
+        ? (activeIndex + 1) % tabs.length
+        : event.key === "ArrowLeft"
+          ? (activeIndex - 1 + tabs.length) % tabs.length
+          : event.key === "Home"
+            ? 0
+            : event.key === "End"
+              ? tabs.length - 1
+              : -1;
+    if (targetIndex < 0) return;
+    event.preventDefault();
+    state.tab = tabs[targetIndex].dataset.tab;
+    renderMessage();
+    contentEl.querySelector(`#tab-${state.tab}`).focus();
   });
   contentEl.querySelectorAll("[data-copy]").forEach((button) => {
     button.addEventListener("click", () => copyText(button.dataset.copy, "Disalin ke clipboard"));
   });
   refreshIcons();
+}
+
+function resetList() {
+  state.listLimit = LIST_BATCH_SIZE;
+  listEl.scrollTop = 0;
+  renderList();
 }
 
 function selectMessage(id) {
@@ -472,7 +567,7 @@ async function copyText(value, successMessage) {
 
 document.querySelector("#search-input").addEventListener("input", (event) => {
   state.query = event.target.value.trim();
-  renderList();
+  resetList();
 });
 
 document.querySelectorAll(".filter-button").forEach((button) => {
@@ -482,7 +577,7 @@ document.querySelectorAll(".filter-button").forEach((button) => {
       item.classList.toggle("active", item === button);
       item.setAttribute("aria-pressed", String(item === button));
     });
-    renderList();
+    resetList();
   });
 });
 
